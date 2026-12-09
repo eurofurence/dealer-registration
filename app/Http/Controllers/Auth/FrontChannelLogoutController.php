@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\OpenIDService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Session;
 
 class FrontChannelLogoutController extends Controller
 {
@@ -12,7 +12,7 @@ class FrontChannelLogoutController extends Controller
     {
         \Auth::logout();
 
-        $idToken = Session::get('access_token')?->getValues()['id_token'];
+        $idToken = OpenIDService::getSessionAccessToken()?->getValues()['id_token'];
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

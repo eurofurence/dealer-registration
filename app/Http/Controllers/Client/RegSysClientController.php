@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\TableType;
+use App\Services\OpenIDService;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Session;
 use InvalidArgumentException;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Container\ContainerExceptionInterface;
@@ -250,11 +250,12 @@ class RegSysClientController extends Controller
         if (!self::isConfigured()) {
             return null;
         }
-        if ($accessToken === null && !Session::has('access_token')) {
+        $accessToken ??= OpenIDService::getSessionAccessToken()?->getToken();
+        if ($accessToken === null) {
             return null;
         }
 
-        $response = Http::withToken($accessToken ?? Session::get('access_token'))->get(config('services.regsys.url') . '/attsrv/api/rest/v1/attendees');
+        $response = Http::withToken($accessToken)->get(config('services.regsys.url') . '/attsrv/api/rest/v1/attendees');
 
         if ($response->notFound()) {
             return null;

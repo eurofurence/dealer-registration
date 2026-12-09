@@ -7,7 +7,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Session;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use UnexpectedValueException;
 
@@ -22,7 +21,7 @@ class AccessTokenValidationMiddleware
             return $next($request);
         }
 
-        $token = Session::get('access_token');
+        $token = OpenIDService::getSessionAccessToken();
 
         /**
          * Logout if token does not exist
@@ -48,7 +47,7 @@ class AccessTokenValidationMiddleware
                 return Redirect::route('auth.login');
             }
 
-            Session::put('access_token', $token);
+            OpenIDService::putSessionAccessToken($token);
             return $next($request);
         }
 
