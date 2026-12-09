@@ -13,7 +13,8 @@ class PhysicalChairStats extends BaseWidget
     protected function getStats(): array
     {
         try {
-            $data = Cache::remember('dd-admin-physical-chairs-stats', 1, fn() => Application::query()->toBase()->select(
+            // Cache plain arrays only: the cache refuses to unserialize objects (cache.serializable_classes)
+            $data = collect(Cache::remember('dd-admin-physical-chairs-stats', 1, fn() => Application::query()->toBase()->select(
                 // chair_product allows summing the number of chairs requested across groups
                 DB::raw('physical_chairs, COUNT(*) as count, (physical_chairs * COUNT(*)) as chair_product'))
                 // Taken from ApplicationStats: Do not include cancelled or waiting applications
@@ -21,8 +22,8 @@ class PhysicalChairStats extends BaseWidget
                 // Only count the main dealership entities, not shares etc.
                 ->where('type','dealer')
                 // Group by chair count so we can derive different metrics
-                ->groupBy('physical_chairs')->get()
-            );
+                ->groupBy('physical_chairs')->get()->map(fn($row) => (array) $row)->all()
+            ));
             return [
                 // Any value below 0 means "not set" - let's display this as it would indicate incomplete planning
                 Stat::make('Applications missing chair assignment', fn() => $data->where('physical_chairs','<','0')?->sum('count')),
