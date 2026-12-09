@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Models\Application;
 use App\Models\User;
 
 class ApplicationPolicy

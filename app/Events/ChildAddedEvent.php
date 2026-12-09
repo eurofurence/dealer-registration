@@ -3,7 +3,6 @@
 namespace App\Events;
 
 use App\Models\Application;
-use App\Models\User;
 use Illuminate\Foundation\Events\Dispatchable;
 
 class ChildAddedEvent

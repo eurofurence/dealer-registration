@@ -2,10 +2,7 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Application;
 use Filament\Widgets\ChartWidget;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 abstract class AbstractApplicationTablesChart extends ChartWidget
 {

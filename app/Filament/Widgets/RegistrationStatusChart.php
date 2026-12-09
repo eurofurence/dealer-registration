@@ -6,7 +6,6 @@ use App\Http\Controllers\Client\RegSysClientController;
 use App\Models\Application;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class RegistrationStatusChart extends ChartWidget
 {

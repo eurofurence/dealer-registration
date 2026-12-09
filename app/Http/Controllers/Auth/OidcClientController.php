@@ -6,7 +6,6 @@ use App\Http\Controllers\Client\RegSysClientController;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Hydra\Client;
-use App\Services\OpenIDConnectClient;
 use App\Services\OpenIDService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +14,6 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 use UnexpectedValueException;
-use Vinkla\Hashids\Facades\Hashids;
 
 class OidcClientController extends Controller
 {

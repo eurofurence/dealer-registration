@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\ApplicationType;
 use App\Models\Application;
 use Com\Tecnick\Pdf\Tcpdf;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Storage;
 
 class BadgeService
