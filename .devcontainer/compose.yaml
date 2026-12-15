@@ -24,6 +24,8 @@ services:
       #XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
     volumes:
       - '..:/workspace'
+      - './php.ini:/usr/local/etc/php/conf.d/99-devcontainer-php.ini:z'
+      - './opcache.ini:/usr/local/etc/php/conf.d/99-devcontainer-opcache.ini:z'
     networks:
       - sail
     depends_on:
@@ -37,6 +39,30 @@ services:
       #  condition: service_completed_successfully
       mailpit:
         condition: service_started
+  nginx:
+    image: 'nginx:latest'
+    security_opt:
+      - label:disable
+    user: "${UID}:${GID}"
+    userns_mode: keep-id
+    ports:
+      - '${HTTP_PORT:-8080}:80'
+      - '${SSL_PORT:-8443}:8443'
+    environment:
+      - SSL_PORT=${SSL_PORT:-8443}
+      - APP_SERVICE=${APP_SERVICE:-app}
+      - STORAGE_SERVICE=${STORAGE_SERVICE:-minio}
+      - STORAGE_SERVICE_PORT=${STORAGE_SERVICE_PORT:-9000}
+      - SERVER_NAME=${SERVER_NAME:-localhost}
+      - SSL_DOMAIN=${SSL_DOMAIN:-localhost}
+      - SSL_ALT_NAME=${SSL_ALT_NAME:-DNS:localhost}
+      - STORAGE_AWS_BUCKET=${AWS_BUCKET:-dealer-registration}
+    volumes:
+      - 'sail-nginx:/etc/nginx/certs:z'
+      - './nginx/default.conf.template:/etc/nginx/templates/default.conf.template:z'
+      - './nginx/generate-ssl-cert.sh:/docker-entrypoint.d/99-generate-ssl-cert.sh:z'
+    networks:
+      - sail
   redis:
     image: 'redis:alpine'
     volumes:
@@ -113,4 +139,6 @@ volumes:
   sail-mariadb:
     driver: local
   sail-minio:
+    driver: local
+  sail-nginx:
     driver: local

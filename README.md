@@ -10,11 +10,15 @@
 ## Using the devcontainer
 Note: This section is still work-in-progress.
 ```bash
+# In devcontainer
 # Start vite
 npm run dev
 
 # Start Laravel
 php artisan serve --host 0.0.0.0
+
+# On the host, start socat
+sudo socat TCP-LISTEN:443,fork TCP:127.0.0.1:8443
 ```
 
 ## About Laravel

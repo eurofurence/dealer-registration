@@ -1,0 +1,63 @@
+server {
+    listen  80  default_server;
+    server_name ${SERVER_NAME};
+
+    return  301 https://$host:${SSL_PORT}$request_uri;
+}
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+resolver 10.89.0.1;
+
+client_max_body_size 256m;
+
+server {
+    listen  8443 ssl default_server;
+    server_name ${SERVER_NAME};
+
+    # Self signed certificates
+    # Don't use them in a production server!
+    ssl_certificate     /etc/nginx/certs/server.pem;
+    ssl_certificate_key /etc/nginx/certs/server.key;
+
+    set $backend "${APP_SERVICE}";
+    set $storage_backend "${STORAGE_SERVICE}:${STORAGE_SERVICE_PORT}";
+
+    location / {
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port 443;# $server_port;
+        proxy_pass	http://$backend:8000;
+    }
+
+    location /assets {
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port 443;# $server_port;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_pass	http://$backend:5173;
+    }
+
+    location /storage/ {
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port 443;# $storage_backend_port;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        rewrite    /storage/(.*) /${STORAGE_AWS_BUCKET}/$1 break;
+        proxy_pass	http://$storage_backend;
+    }
+}
